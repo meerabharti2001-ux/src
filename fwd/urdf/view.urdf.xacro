@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="fwd_robot">
+
+  <xacro:include filename="$(find fwd)/urdf/fwd_desc.urdf.xacro" />
+
+  <xacro:include filename="$(find fwd)/urdf/fwd.materials.xacro" />
+
+  <xacro:diffbot/>
+
+</robot>
