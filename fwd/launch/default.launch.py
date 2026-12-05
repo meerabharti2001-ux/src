@@ -12,7 +12,7 @@ def generate_launch_description():
     gui_args = DeclareLaunchArgument("gui", default_value="true")
     pkg_this = FindPackageShare("fwd")
     urdf_file = PathJoinSubstitution([pkg_this, "urdf", "default.urdf.xacro"])
-    robot_description = Command([FindExecutable(name='xacro'), " ", urdf_file, " ", "gui:=", LaunchConfiguration("gui")])
+    robot_description = Command([FindExecutable(name='xacro'), " ", urdf_file])
 
     rviz_file = PathJoinSubstitution([pkg_this, "rviz", "odom.rviz"])
 
@@ -22,7 +22,7 @@ def generate_launch_description():
                     package="controller_manager",
                     executable="ros2_control_node",
                     name="controller_manager",
-                    parameters=[{"update_rate": 10}],
+                    parameters=[config_file],
                     output="both",
                 )
 
@@ -51,7 +51,7 @@ def generate_launch_description():
                     arguments=[
                         "joint_state_broadcaster",
                         "--param-file",
-                        config_file,
+                        config_file
                     ],
                 )
 
@@ -62,9 +62,7 @@ def generate_launch_description():
                         arguments=[
                             "diffbot_base_controller",
                             "--param-file",
-                            config_file,
-                            "--controller-ros-args",
-                            "-r ~/cmd_vel:=/cmd_vel",
+                            config_file
                         ],
                     )
 

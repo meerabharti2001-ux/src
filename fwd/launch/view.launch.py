@@ -10,7 +10,7 @@ from launch_ros.substitutions import FindPackageShare
 def generate_launch_description():
     this_pkg = FindPackageShare("fwd")
     this_urdf = PathJoinSubstitution([this_pkg, "urdf", "view.urdf.xacro"])
-    robot_description = Command([FindExecutable(name="xacro")," ", this_urdf, " ", "gui:=", LaunchConfiguration("gui")])
+    robot_description = Command([FindExecutable(name="xacro")," ", this_urdf])
 
     rviz_file = PathJoinSubstitution([this_pkg, "rviz", "view.rviz"])
 
