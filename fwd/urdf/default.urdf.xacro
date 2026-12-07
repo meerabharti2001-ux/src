@@ -6,7 +6,7 @@
 
   <xacro:include filename="$(find fwd)/urdf/fwd.materials.xacro" />
 
-  <xacro:include filename="$(find fwd)/ros2_control/fwd.ros2_control.xacro" />
+  <xacro:include filename="$(find fwd)/ros2_control/default.ros2_control.xacro" />
 
   <xacro:diffbot/>
 

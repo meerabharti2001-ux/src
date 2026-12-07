@@ -1,0 +1,220 @@
+make 4wd robot
+
+commands
+ros2 run xacro xacro src/fwd/urdf/view.urdf.xacro : when you have to check it inside the src directly without using colcon build
+ros2 run xacro xacro src/fwd/urdf/default.urdf.xacro
+
+ros2 run xacro xacro $(ros2 pkg prefix --share fwd)/urdf/view.urdf.xacro: when you have to check it inside the build pkg
+ros2 run xacro xacro $(ros2 pkg prefix --share fwd)/urdf/default.urdf.xacro
+
+colcon build: to build pkg
+source install/setup.bash: to source 
+colcon test: by bot 
+colcon test --event-handlers console_direct+ :by human
+
+ros2 control list_hardware_interfaces
+ros2 control list_controllers
+
+ros2 topic pub --rate 10 diffbot_base_controller/cmd_vel geometry_msgs/msg/TwistStamped "
+  header: auto
+  twist:
+    linear:
+      x: 0.7
+      y: 0.0
+      z: 0.0
+    angular:
+      x: 0.0
+      y: 0.0
+      z: 1.0"
+
+notes
+1.test required if you are ai agent. use gui false.
+
+procedure
+1.Go To ws/src create pkg: ros2 pkg create fwd --build-type ament_cmake
+2.opened code . at ws/src because i am human and need visual tool
+3.then i decided to make this robot into steps. first step is view only
+
+1.first step view in rviz only
+	fwd: pkgname
+		urdf: folder
+			view.urdf.xacro: it includes description & materials urdf files from same folder
+				include fwd_desc.urdf.xacro
+				include fwd.materials.xacro
+			fwd_desc.urdf.xacro: 
+				base_link: box
+				wheels & joints: four wheels and their joints
+			fwd.materials.xacro
+				black, grey, orange colour
+		launch: folder
+			view.launch.py: this file has things 
+				urdf_file: get path for urdf file for robot state publisher node
+				rviz_file: get path for rviz file for rviz node
+				gui_args: gui args need if test build through colcon
+				joint_state_publisher_gui_node:
+				robot_state_publisher_node:
+				rviz_node: 
+		rviz: folder
+			view.rviz: file
+		
+		tests:	containing test files
+			test_view_urdf.py:	test if urdf is ok
+				find urdf file
+				copy it into tmp file
+				and check urdf
+			test_view_launch.py: test if launch file is ok
+				find launch file 
+				launch arg: gui is false
+
+
+		CMakeLists.txt: file where you need to add things like test and folders for cmake 
+			install urdf, launch, rviz 
+			added test_view_urdf.py
+			added test_view_launch.py
+				
+
+2.second step go for default hardware : this is the same as first step now adding extranal things:
+	fwd: pkgname	: already above
+		urdf: folder: already above
+			default.urdf.xacro: file
+				include materials.urdf
+				include desc.urdf
+				include default.ros2_control.xacro: add this new file from ros2_control folder
+		ros2_control: add this new folder where we will add default plugin of 
+			default.ros2_control.xacro: this file having things
+				control name="control_name" 
+				type="system">
+        			hardware: hardware tag having things about plugin custom or default
+			            mock_components/GenericSystem
+			
+			      joint name= front_left_wheel_joint, rear_left_wheel_joint, front_right_wheel_joint, rear_right_wheel_joint: all commands and states are common
+			        command_interface name=velocity
+				state_interface name=position
+			        state_interface name= velocity
+		config: add this new folder where we will add diff drive controller
+			diffbot_controllers.yaml: file
+				joint state publisher: controller
+				diffbot_base_controller: controller main
+					left wheel names: mentioned all joints of left wheels	
+						front left wheel joints
+						rear left wheel joint
+					right wheel names: mentioned all right wheels
+						front right wheel joint
+						rear right wheel joint
+		rviz:	already folder but add rviz file to listen on odom because it uses odomatery
+			odom.rviz: file
+		launch:	already above but add launch file with new things default.launch.py
+			default.launch.py
+				gui_args: 
+				urdf_file: default.urdf.xacro
+				rviz_file: odom.rviz file 
+				config_file: config file
+				controller_manager_node: controller manager
+				robot_state_publisher_node:
+				rviz_node:
+				joint_state_broadcaster_node:
+				diffbot_base_controller_node:
+
+		test: already folder now added to test launch file
+			test_default_urdf.py:	test if urdf is ok
+				find urdf file
+				copy it into tmp file
+				and check urdf
+			test_default_launch.py: test if launch file is ok
+				find launch file 
+				launch arg: gui is false
+
+		CMakeLists.txt: file where you need to add things like test and folders for cmake 
+			install urdf, launch, rviz, ros2_control, config 
+			added test_default_urdf.py
+			added test_default_launch.py	
+
+3.third step go for custom hardware 
+	fwd: pkgname	: already above
+		urdf: folder: already above
+			custom.urdf.xacro: file
+				include materials.urdf
+				include desc.urdf
+				include custom.ros2_control.xacro: add this new file from ros2_control folder
+		ros2_control: add this new folder where we will add default plugin of 
+			default.ros2_control.xacro: this file having things
+				control name="control_name" 
+				type="system">
+        			hardware: hardware tag having things about plugin custom or default
+			            fwd/DiffbotHardware
+		config: already there no change
+		rviz:	already folder but add rviz file to listen on odom and it is also there
+		launch:	already above but add launch file with new things custom.launch.py
+			custom.launch.py
+				gui_args: already
+				urdf_file: custom.urdf.xacro
+				rviz_file: odom.rviz file :already
+				config_file: config file: already
+				controller_manager_node: controller manager:already
+				robot_state_publisher_node:already
+				rviz_node:already
+				joint_state_broadcaster_node:already:
+				diffbot_base_controller_node:already:
+
+		include/fwd: fwd is pkgname	
+			diffbot_system.hpp: header file for custom plugin
+				on_init: function
+				on_configure:function
+				on_activate:function
+				on_deactivate:function
+				read:function
+				write:function
+		src: folder 
+			diffbot_system.cpp: actual file inheriting from .hpp
+				on_init: function
+					get_param_hw_start_time
+					get_param_hw_end_time
+					check command_interface==1, velocity
+					check command_interface_name_0 == velocity
+					check state_interface==2, velocity, position
+					check state_interface_name_0 == position
+					check state_interface_name_1 == velocity
+				on_configure:function
+					wait for get_param_hw_start_time
+					then set_joints to zero
+				on_activate:function
+					wait for get_param_hw_start_time
+					then set_joints to zero
+				on_deactivate:function
+					wait for get_param_hw_end_time
+					then print exit msg
+				read:function
+					set velocity
+				write:function
+
+		fwd.xml: add file for plugin
+			library path="fwd" :projectname
+  				class name="fwd/DiffBotSystemHardware"
+         			type="fwd::DiffBotSystemHardware": namespace find in plugin.cpp
+         			base_class_type="hardware_interface::SystemInterface">
+    				description:
+		test: already folder now added to test launch file
+			test_custom_urdf.py:	test if urdf is ok
+				find urdf file
+				copy it into tmp file
+				and check urdf
+			test_custom_launch.py: test if launch file is ok
+				find launch file 
+				launch arg: gui is false	
+
+		CMakeLists.txt: file where you need to add things like test and folders for cmake 
+			install urdf, launch, rviz, ros2_control, config, include, src 
+			pluginlib_export_plugin_description_file(hardware_interface fwd.xml):plugin_desc_file
+			DIRECTORY include/${PROJECT_NAME}/ to DESTINATION include/${PROJECT_NAME}/ #copy header files into the install directory
+			where find include header directory: 
+				${PROJECT_SOURCE_DIR}/include #in build project
+				include #in installed project
+			target_link_libraries: library required like header files used 
+			install(TARGETS fwd #install complied plugin
+  				EXPORT fwd #fwd plugin name
+  					ARCHIVE DESTINATION lib 
+  					LIBRARY DESTINATION lib
+  					RUNTIME DESTINATION bin
+			added test_custom_urdf.py
+			added test_custom_launch.py	
+
