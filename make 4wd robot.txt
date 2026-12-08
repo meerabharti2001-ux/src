@@ -218,3 +218,52 @@ procedure
 			added test_custom_urdf.py
 			added test_custom_launch.py	
 
+4.fourth step go for gz_sim
+	fwd: pkgname	: already above
+		urdf: folder: already above
+			gz.urdf.xacro: file
+				include materials.urdf
+				include desc.urdf
+				include gz.ros2_control.xacro: add this new file from ros2_control folder
+				include gz.ref.xacro: add this file having gazebo ref tag
+		ros2_control: add this new folder where we will add default plugin of 
+			gz.ros2_control.xacro: this file having things
+				control name="control_name" 
+				type="system">
+        			hardware: hardware tag having things about plugin custom or default or gz
+			            gz_plugin
+			gz.ref.xacro: this file having things
+				plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin"
+				parameters $(find fwd)/config/diffbot_controllers.yaml: config file
+		config: already there no change
+		rviz:	already folder but add rviz file to listen on odom and it is also there
+		launch:	already above but add launch file with new things gz.launch.py
+			gz.launch.py
+			gui_args: already
+    		pkg_this: find this pkg fwd
+    		urdf_file: urdf file  = gz.urdf.xacro
+    		rviz_file: odom.rviz
+		    config_file: diffbot_controllers.yaml
+			launch_gz: if GUI: launch gz_sim with argument world: here it is empty.sdf
+		    launch_gz_headless: if GUI false: launch gz_sim with argument --headless-rendering and world empty.sdf
+    	    gz_bridge_node: bridge msg in between 
+			gz_create_node: create node 
+			controller_manager_node: already 
+			robot_state_publisher_node: already
+			rviz_node:already
+			joint_state_broadcaster_node:already
+			diffbot_base_controller_node:already
+
+		test: already folder now added to test launch file
+			test_gz_urdf.py:	test if urdf is ok
+				find urdf file
+				copy it into tmp file
+				and check urdf
+			test_gz_launch.py: test if launch file is ok
+				find launch file 
+				launch arg: gui is false	
+
+		CMakeLists.txt: file where you need to add things like test and folders for cmake 
+			added test_gz_urdf.py
+			added test_gz_launch.py
+		all test passed and also worked in gz sim through run command i make git it now

@@ -53,6 +53,7 @@ if(BUILD_TESTING)
   ament_add_pytest_test(view_urdf_xacro test/test_view_urdf.py)
   ament_add_pytest_test(default_urdf_xacro test/test_default_urdf.py)
   ament_add_pytest_test(custom_urdf_xacro test/test_custom_urdf.py)
+  ament_add_pytest_test(gz_urdf_xacro test/test_gz_urdf.py)
   
   # Integration (launch) tests
   find_package(ament_cmake_ros REQUIRED)
@@ -65,6 +66,7 @@ if(BUILD_TESTING)
   add_ros_isolated_launch_test(test/test_view_launch.py)
   add_ros_isolated_launch_test(test/test_default_launch.py)
   add_ros_isolated_launch_test(test/test_custom_launch.py)
+  add_ros_isolated_launch_test(test/test_gz_launch.py)
 
 endif()
 

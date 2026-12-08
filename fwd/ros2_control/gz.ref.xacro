@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <xacro:macro name="gz_ref">
+
+    <!-- ros_control plugin -->
+    <gazebo>
+      <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+        <parameters>$(find fwd)/config/diffbot_controllers.yaml</parameters>
+      </plugin>
+    </gazebo>
+
+    <!-- Link1 -->
+    <gazebo reference="base_link">
+      <material>
+        <script>
+          <uri>file://media/materials/scripts/gazebo.material</uri>
+          <name>Gazebo/Orange</name>
+        </script>
+      </material>
+    </gazebo>
+
+    <!-- Link2 -->
+    <gazebo reference="link1">
+      <mu1>0.2</mu1>
+      <mu2>0.2</mu2>
+      <material>
+        <script>
+          <uri>file://media/materials/scripts/gazebo.material</uri>
+          <name>Gazebo/Yellow</name>
+        </script>
+      </material>
+    </gazebo>
+
+    <!-- Link3 -->
+    <gazebo reference="link2">
+      <mu1>0.2</mu1>
+      <mu2>0.2</mu2>
+      <material>
+        <script>
+          <uri>file://media/materials/scripts/gazebo.material</uri>
+          <name>Gazebo/Yellow</name>
+        </script>
+      </material>
+    </gazebo>
+
+  </xacro:macro>
+
+</robot>
