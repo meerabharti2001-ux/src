@@ -238,6 +238,7 @@ procedure
 		config: already there no change
 		rviz:	already folder but add rviz file to listen on odom and it is also there
 		launch:	already above but add launch file with new things gz.launch.py
+			remove controller_manager_node: it will spawn through gz plugin 
 			gz.launch.py
 			gui_args: already
     		pkg_this: find this pkg fwd
@@ -248,7 +249,6 @@ procedure
 		    launch_gz_headless: if GUI false: launch gz_sim with argument --headless-rendering and world empty.sdf
     	    gz_bridge_node: bridge msg in between 
 			gz_create_node: create node 
-			controller_manager_node: already 
 			robot_state_publisher_node: already
 			rviz_node:already
 			joint_state_broadcaster_node:already
@@ -267,3 +267,32 @@ procedure
 			added test_gz_urdf.py
 			added test_gz_launch.py
 		all test passed and also worked in gz sim through run command i make git it now
+	5.now go for step five where we will create a world with walls and one box. so we can test camera, imu, list_hardware_interfaces
+		fwd: pkgname	: already above
+		urdf: folder: already above
+		ros2_control: add this new folder where we will add default plugin of 
+		config: already there no change
+		rviz:	already folder but add rviz file to listen on odom and it is also there
+		launch:	already above but add launch file with new things gz_custom.launch.py
+			remove controller_manager_node: it will spawn through gz plugin  
+			gz_custom.launch.py
+			gui_args: already
+    		pkg_this: find this pkg fwd
+    		urdf_file: urdf file  = gz.urdf.xacro
+    		rviz_file: odom.rviz
+		    config_file: diffbot_controllers.yaml
+			world_args: to supply world file
+			world_file: is the world file combined with default
+			launch_gz: if GUI: launch gz_sim with argument world: here it is empty.sdf
+		    launch_gz_headless: if GUI false: launch gz_sim with argument --headless-rendering and world empty.sdf
+    	    gz_bridge_node: bridge msg in between 
+			gz_create_node: create node 
+			robot_state_publisher_node: already
+			rviz_node:already
+			joint_state_broadcaster_node:already
+			diffbot_base_controller_node:already
+
+		test: already folder 
+		CMakeLists.txt: file where you need to add things like test and folders for cmake 
+			world 
+		worked in gz sim through run command i make git it now

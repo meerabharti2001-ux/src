@@ -54,14 +54,6 @@ def generate_launch_description():
                     ],
                 )
     
-    controller_manager_node = Node(
-                    package="controller_manager",
-                    executable="ros2_control_node",
-                    name="controller_manager",
-                    parameters=[config_file],
-                    output="both",
-                )
-
     robot_state_publisher_node = Node(
                     package="robot_state_publisher",
                     executable="robot_state_publisher",
@@ -102,4 +94,4 @@ def generate_launch_description():
                         ],
                     )
 
-    return LaunchDescription([gui_args, launch_gz, launch_gz_headless, gz_bridge_node, gz_create_node, controller_manager_node, robot_state_publisher_node, rviz_node, joint_state_broadcaster_node, diffbot_base_controller_node])
+    return LaunchDescription([gui_args, launch_gz, launch_gz_headless, gz_bridge_node, gz_create_node, robot_state_publisher_node, rviz_node, joint_state_broadcaster_node, diffbot_base_controller_node])

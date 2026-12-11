@@ -8,7 +8,7 @@ find_package(rclcpp REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
 
 install(
-  DIRECTORY launch rviz urdf ros2_control config
+  DIRECTORY launch rviz urdf ros2_control config world
   DESTINATION share/${PROJECT_NAME}
 )
 
