@@ -29,7 +29,7 @@
 
   <!-- LiDAR Joint -->
   <joint name="lidar_joint" type="fixed">
-    <parent link="chassis"/>
+    <parent link="base_link"/>
     <child link="lidar_link"/>
     <origin
       xyz="0 0 ${chassis_height/2 + 0.015}"

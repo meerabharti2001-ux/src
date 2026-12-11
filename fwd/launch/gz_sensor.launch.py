@@ -11,7 +11,7 @@ def generate_launch_description():
 
     gui_args = DeclareLaunchArgument(name = "gui", default_value="true")
     pkg_this = FindPackageShare("fwd")
-    urdf_file = PathJoinSubstitution([pkg_this, "urdf", "gz.urdf.xacro"])
+    urdf_file = PathJoinSubstitution([pkg_this, "urdf", "gz_icl.urdf.xacro"])
     robot_description = Command([FindExecutable(name='xacro'), " ", urdf_file])
 
     rviz_file = PathJoinSubstitution([pkg_this, "rviz", "odom.rviz"])

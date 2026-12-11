@@ -29,10 +29,10 @@
 
   <!-- Camera Joint -->
   <joint name="camera_joint" type="fixed">
-    <parent link="chassis"/>
+    <parent link="base_link"/>
     <child link="camera_link"/>
     <origin
-      xyz="${camera_x} ${camera_y} ${camera_z}"
+      xyz="0 0 0"
       rpy="0 0 0"/>
   </joint>
 
@@ -42,8 +42,9 @@
   <joint name="camera_optical_joint" type="fixed">
     <parent link="camera_link"/>
     <child link="camera_optical_frame"/>
-    <origin xyz="0 0 0"
-            rpy="-1.5707963 0 -1.5707963"/>
+    <origin
+  xyz="${chassis_length/2 - 0.03} 0 ${chassis_height/2 + 0.015}"
+  rpy="0 0 0"/>
   </joint>
 
   <!-- Gazebo Camera Sensor -->
