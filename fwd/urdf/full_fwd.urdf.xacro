@@ -1,0 +1,469 @@
+<?xml version="1.0"?>
+
+<robot name="fwd_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ================================================= -->
+  <!-- ROBOT DIMENSIONS                                  -->
+  <!-- ================================================= -->
+
+  <xacro:property name="chassis_length" value="0.20"/>
+  <xacro:property name="chassis_width" value="0.15"/>
+  <xacro:property name="chassis_height" value="0.05"/>
+
+  <xacro:property name="chassis_center_z" value="0.057"/>
+
+  <xacro:property name="wheel_radius" value="0.032"/>
+  <xacro:property name="wheel_width" value="0.020"/>
+
+  <xacro:property name="wheel_x" value="0.06"/>
+  <xacro:property name="wheel_y" value="0.085"/>
+
+
+  <!-- ================================================= -->
+  <!-- MATERIALS                                         -->
+  <!-- ================================================= -->
+
+  <material name="orange">
+    <color rgba="0.9 0.35 0.05 1.0"/>
+  </material>
+
+  <material name="black">
+    <color rgba="0.05 0.05 0.05 1.0"/>
+  </material>
+
+  <material name="grey">
+    <color rgba="0.5 0.5 0.5 1.0"/>
+  </material>
+
+
+  <!-- ================================================= -->
+  <!-- BASE LINK                                         -->
+  <!-- ================================================= -->
+
+  <link name="base_link">
+
+    <visual>
+      <origin xyz="0 0 ${chassis_center_z}" rpy="0 0 0"/>
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+      </geometry>
+      <material name="orange"/>
+    </visual>
+
+    <collision>
+      <origin xyz="0 0 ${chassis_center_z}" rpy="0 0 0"/>
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+      </geometry>
+    </collision>
+
+    <inertial>
+      <origin xyz="0 0 ${chassis_center_z}" rpy="0 0 0"/>
+      <mass value="1.0"/>
+      <inertia
+        ixx="0.0030" ixy="0.0" ixz="0.0"
+        iyy="0.0035" iyz="0.0"
+        izz="0.0050"/>
+    </inertial>
+
+  </link>
+
+
+  <!-- ================================================= -->
+  <!-- WHEEL MACRO                                       -->
+  <!-- ================================================= -->
+
+  <xacro:macro name="wheel" params="name x y">
+
+    <link name="${name}">
+
+      <visual>
+        <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}"
+                    length="${wheel_width}"/>
+        </geometry>
+        <material name="black"/>
+      </visual>
+
+      <collision>
+        <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}"
+                    length="${wheel_width}"/>
+        </geometry>
+      </collision>
+
+      <inertial>
+        <mass value="0.15"/>
+        <inertia
+          ixx="0.00008" ixy="0.0" ixz="0.0"
+          iyy="0.00008" iyz="0.0"
+          izz="0.00012"/>
+      </inertial>
+
+    </link>
+
+    <joint name="${name}_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${name}"/>
+      <origin xyz="${x} ${y} ${wheel_radius}" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+    </joint>
+
+    <gazebo reference="${name}">
+      <mu1>1.0</mu1>
+      <mu2>1.0</mu2>
+      <material>Gazebo/Black</material>
+    </gazebo>
+
+  </xacro:macro>
+
+
+  <!-- ================================================= -->
+  <!-- FOUR WHEELS                                       -->
+  <!-- ================================================= -->
+
+  <xacro:wheel
+    name="front_left_wheel"
+    x="${wheel_x}"
+    y="${wheel_y}"/>
+
+  <xacro:wheel
+    name="front_right_wheel"
+    x="${wheel_x}"
+    y="${-wheel_y}"/>
+
+  <xacro:wheel
+    name="rear_left_wheel"
+    x="${-wheel_x}"
+    y="${wheel_y}"/>
+
+  <xacro:wheel
+    name="rear_right_wheel"
+    x="${-wheel_x}"
+    y="${-wheel_y}"/>
+
+
+  <!-- ================================================= -->
+  <!-- IMU                                               -->
+  <!-- ================================================= -->
+
+  <link name="imu_link">
+
+    <visual>
+      <geometry>
+        <box size="0.03 0.03 0.01"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+
+    <collision>
+      <geometry>
+        <box size="0.03 0.03 0.01"/>
+      </geometry>
+    </collision>
+
+    <inertial>
+      <mass value="0.05"/>
+      <inertia
+        ixx="0.00001" ixy="0" ixz="0"
+        iyy="0.00001" iyz="0"
+        izz="0.00001"/>
+    </inertial>
+
+  </link>
+
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin
+      xyz="0 0 ${chassis_center_z + chassis_height/2 + 0.005}"
+      rpy="0 0 0"/>
+  </joint>
+
+  <gazebo reference="imu_link">
+
+    <sensor name="imu_sensor" type="imu">
+
+      <pose>0 0 0 0 0 0</pose>
+
+      <always_on>true</always_on>
+      <update_rate>100</update_rate>
+      <visualize>true</visualize>
+
+      <topic>/imu</topic>
+
+      <imu>
+        <angular_velocity>
+          <x>
+            <noise type="gaussian">
+              <mean>0.0</mean>
+              <stddev>0.0002</stddev>
+            </noise>
+          </x>
+          <y>
+            <noise type="gaussian">
+              <mean>0.0</mean>
+              <stddev>0.0002</stddev>
+            </noise>
+          </y>
+          <z>
+            <noise type="gaussian">
+              <mean>0.0</mean>
+              <stddev>0.0002</stddev>
+            </noise>
+          </z>
+        </angular_velocity>
+
+        <linear_acceleration>
+          <x>
+            <noise type="gaussian">
+              <mean>0.0</mean>
+              <stddev>0.017</stddev>
+            </noise>
+          </x>
+          <y>
+            <noise type="gaussian">
+              <mean>0.0</mean>
+              <stddev>0.017</stddev>
+            </noise>
+          </y>
+          <z>
+            <noise type="gaussian">
+              <mean>0.0</mean>
+              <stddev>0.017</stddev>
+            </noise>
+          </z>
+        </linear_acceleration>
+      </imu>
+
+    </sensor>
+
+  </gazebo>
+
+
+  <!-- ================================================= -->
+  <!-- LIDAR                                             -->
+  <!-- ================================================= -->
+
+  <link name="lidar_link">
+
+    <visual>
+      <geometry>
+        <cylinder radius="0.04" length="0.03"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+
+    <collision>
+      <geometry>
+        <cylinder radius="0.04" length="0.03"/>
+      </geometry>
+    </collision>
+
+    <inertial>
+      <mass value="0.1"/>
+      <inertia
+        ixx="0.0001" ixy="0" ixz="0"
+        iyy="0.0001" iyz="0"
+        izz="0.0001"/>
+    </inertial>
+
+  </link>
+
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin
+      xyz="0 0 ${chassis_center_z + chassis_height/2 + 0.015}"
+      rpy="0 0 0"/>
+  </joint>
+
+  <gazebo reference="lidar_link">
+
+    <sensor name="lidar_sensor" type="gpu_lidar">
+
+      <pose>0 0 0 0 0 0</pose>
+
+      <always_on>true</always_on>
+      <update_rate>10</update_rate>
+      <visualize>true</visualize>
+
+      <topic>/lidar/scan</topic>
+
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>360</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159265</min_angle>
+            <max_angle>3.14159265</max_angle>
+          </horizontal>
+        </scan>
+
+        <range>
+          <min>0.12</min>
+          <max>12.0</max>
+          <resolution>0.01</resolution>
+        </range>
+
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.01</stddev>
+        </noise>
+      </lidar>
+
+    </sensor>
+
+  </gazebo>
+
+
+  <!-- ================================================= -->
+  <!-- CAMERA                                            -->
+  <!-- ================================================= -->
+
+  <link name="camera_link">
+
+    <visual>
+      <geometry>
+        <box size="0.04 0.04 0.025"/>
+      </geometry>
+      <material name="black"/>
+    </visual>
+
+    <collision>
+      <geometry>
+        <box size="0.04 0.04 0.025"/>
+      </geometry>
+    </collision>
+
+    <inertial>
+      <mass value="0.05"/>
+      <inertia
+        ixx="0.00001" ixy="0" ixz="0"
+        iyy="0.00001" iyz="0"
+        izz="0.00001"/>
+    </inertial>
+
+  </link>
+
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+    <origin
+      xyz="${chassis_length/2 - 0.03} 0 ${chassis_center_z + chassis_height/2 + 0.015}"
+      rpy="0 0 0"/>
+  </joint>
+
+  <!-- Camera optical frame -->
+
+  <link name="camera_optical_frame"/>
+
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="camera_link"/>
+    <child link="camera_optical_frame"/>
+    <origin
+      xyz="0 0 0"
+      rpy="-1.5707963 0 -1.5707963"/>
+  </joint>
+
+  <gazebo reference="camera_link">
+
+    <sensor name="camera_sensor" type="camera">
+
+      <pose>0 0 0 0 0 0</pose>
+
+      <always_on>true</always_on>
+      <update_rate>30</update_rate>
+      <visualize>true</visualize>
+
+      <topic>/camera/image</topic>
+
+      <camera>
+        <horizontal_fov>1.047</horizontal_fov>
+
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+
+        <clip>
+          <near>0.05</near>
+          <far>20.0</far>
+        </clip>
+
+        <camera_info_topic>/camera/camera_info</camera_info_topic>
+        <optical_frame_id>camera_optical_frame</optical_frame_id>
+      </camera>
+
+    </sensor>
+
+  </gazebo>
+
+
+  <!-- ================================================= -->
+  <!-- ROS 2 CONTROL                                     -->
+  <!-- ================================================= -->
+
+  <ros2_control name="control_name" type="system">
+
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+
+    <joint name="front_left_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+
+    <joint name="front_right_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+
+    <joint name="rear_left_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+
+    <joint name="rear_right_wheel_joint">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+
+  </ros2_control>
+
+
+  <!-- ================================================= -->
+  <!-- GAZEBO ROS 2 CONTROL PLUGIN                       -->
+  <!-- ================================================= -->
+
+  <gazebo>
+
+    <plugin
+      filename="gz_ros2_control-system"
+      name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+
+      <parameters>$(find fwd)/config/diffbot_controllers.yaml</parameters>
+
+    </plugin>
+
+  </gazebo>
+
+
+  <!-- ================================================= -->
+  <!-- GAZEBO MATERIAL                                   -->
+  <!-- ================================================= -->
+
+  <gazebo reference="base_link">
+    <material>Gazebo/Orange</material>
+  </gazebo>
+
+</robot>
