@@ -32,7 +32,7 @@
     <parent link="base_link"/>
     <child link="camera_link"/>
     <origin
-      xyz="${camera_x} ${camera_y} ${camera_z}"
+      xyz="0 0 0"
       rpy="0 0 0"/>
   </joint>
 
