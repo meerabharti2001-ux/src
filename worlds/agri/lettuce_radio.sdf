@@ -1,0 +1,165 @@
+<?xml version="1.0"?>
+<!--
+  Filename: lettuce_radio.sdf
+  Inner size (X x Y): 4.7244 m x 1.5240 m (ground plane z = 0, +Z up)
+  Clear spawn / dock pose (x, y, z, yaw): (0.0762, 0.0950, 0.0000, 1.5708)
+  Modality: Radio / UWB anchor beacons mounted on 4 corner masts for range/RSSI trilateration
+  Anchor coordinates (beacon sphere centers):
+    anchor_sw: (-0.0500, -0.0500, 0.8500)
+    anchor_se: ( 4.7744, -0.0500, 0.8500)
+    anchor_nw: (-0.0500,  1.5740, 0.8500)
+    anchor_ne: ( 4.7744,  1.5740, 0.8500)
+  Landmarks: SW charging dock station + 10 double-box lettuce rows + 4 elevated UWB/Radio anchor masts
+-->
+<sdf version="1.9">
+  <world name="lettuce_radio_farm">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.0010</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <scene>
+      <ambient>0.65 0.65 0.65 1.0</ambient>
+      <background>0.82 0.85 0.88 1.0</background>
+      <shadows>true</shadows>
+      <grid>false</grid>
+    </scene>
+
+    <light name="sun" type="directional">
+      <cast_shadows>true</cast_shadows>
+      <pose>2.3622 0.7620 6.0000 0.0000 0.0000 0.0000</pose>
+      <diffuse>0.90 0.90 0.88 1.0</diffuse>
+      <specular>0.25 0.25 0.25 1.0</specular>
+      <attenuation>
+        <range>50.0</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+      <direction>-0.35 0.20 -0.90</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="ground_link">
+        <collision name="ground_collision">
+          <geometry><plane><normal>0 0 1</normal><size>20.0000 20.0000</size></plane></geometry>
+          <surface><friction><ode><mu>0.9</mu><mu2>0.9</mu2></ode></friction></surface>
+        </collision>
+        <visual name="ground_visual">
+          <geometry><plane><normal>0 0 1</normal><size>20.0000 20.0000</size></plane></geometry>
+          <material>
+            <ambient>0.55 0.56 0.55 1.0</ambient>
+            <diffuse>0.62 0.63 0.62 1.0</diffuse>
+            <specular>0.08 0.08 0.08 1.0</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="perimeter_walls">
+      <static>true</static>
+      <link name="walls_link">
+        <collision name="south_wall_col"><pose>2.3622 -0.0500 0.2500 0 0 0</pose><geometry><box><size>4.9244 0.1000 0.5000</size></box></geometry></collision>
+        <visual name="south_wall_vis"><pose>2.3622 -0.0500 0.2500 0 0 0</pose><geometry><box><size>4.9244 0.1000 0.5000</size></box></geometry><material><ambient>0.72 0.72 0.70 1</ambient><diffuse>0.80 0.80 0.78 1</diffuse><specular>0.10 0.10 0.10 1</specular></material></visual>
+        <collision name="north_wall_col"><pose>2.3622 1.5740 0.2500 0 0 0</pose><geometry><box><size>4.9244 0.1000 0.5000</size></box></geometry></collision>
+        <visual name="north_wall_vis"><pose>2.3622 1.5740 0.2500 0 0 0</pose><geometry><box><size>4.9244 0.1000 0.5000</size></box></geometry><material><ambient>0.72 0.72 0.70 1</ambient><diffuse>0.80 0.80 0.78 1</diffuse><specular>0.10 0.10 0.10 1</specular></material></visual>
+        <collision name="west_wall_col"><pose>-0.0500 0.7620 0.2500 0 0 0</pose><geometry><box><size>0.1000 1.5240 0.5000</size></box></geometry></collision>
+        <visual name="west_wall_vis"><pose>-0.0500 0.7620 0.2500 0 0 0</pose><geometry><box><size>0.1000 1.5240 0.5000</size></box></geometry><material><ambient>0.72 0.72 0.70 1</ambient><diffuse>0.80 0.80 0.78 1</diffuse><specular>0.10 0.10 0.10 1</specular></material></visual>
+        <collision name="east_wall_col"><pose>4.7744 0.7620 0.2500 0 0 0</pose><geometry><box><size>0.1000 1.5240 0.5000</size></box></geometry></collision>
+        <visual name="east_wall_vis"><pose>4.7744 0.7620 0.2500 0 0 0</pose><geometry><box><size>0.1000 1.5240 0.5000</size></box></geometry><material><ambient>0.72 0.72 0.70 1</ambient><diffuse>0.80 0.80 0.78 1</diffuse><specular>0.10 0.10 0.10 1</specular></material></visual>
+      </link>
+    </model>
+
+    <model name="docking_station">
+      <static>true</static>
+      <link name="dock_link">
+        <visual name="dock_pad_vis"><pose>0.0762 0.0762 0.0014 0 0 0</pose><geometry><box><size>0.1480 0.1480 0.0020</size></box></geometry><material><ambient>0.12 0.13 0.15 1</ambient><diffuse>0.16 0.18 0.20 1</diffuse><specular>0.20 0.20 0.20 1</specular></material></visual>
+        <collision name="dock_rail_west_col"><pose>0.0040 0.0762 0.0350 0 0 0</pose><geometry><box><size>0.0080 0.1480 0.0700</size></box></geometry></collision>
+        <visual name="dock_rail_west_vis"><pose>0.0040 0.0762 0.0350 0 0 0</pose><geometry><box><size>0.0080 0.1480 0.0700</size></box></geometry><material><ambient>0.20 0.22 0.25 1</ambient><diffuse>0.25 0.28 0.32 1</diffuse></material></visual>
+        <collision name="dock_rail_east_col"><pose>0.1484 0.0762 0.0350 0 0 0</pose><geometry><box><size>0.0080 0.1480 0.0700</size></box></geometry></collision>
+        <visual name="dock_rail_east_vis"><pose>0.1484 0.0762 0.0350 0 0 0</pose><geometry><box><size>0.0080 0.1480 0.0700</size></box></geometry><material><ambient>0.20 0.22 0.25 1</ambient><diffuse>0.25 0.28 0.32 1</diffuse></material></visual>
+        <collision name="dock_back_col"><pose>0.0762 0.0080 0.0750 0 0 0</pose><geometry><box><size>0.1524 0.0160 0.1500</size></box></geometry></collision>
+        <visual name="dock_back_vis"><pose>0.0762 0.0080 0.0750 0 0 0</pose><geometry><box><size>0.1524 0.0160 0.1500</size></box></geometry><material><ambient>0.15 0.17 0.20 1</ambient><diffuse>0.20 0.22 0.26 1</diffuse></material></visual>
+        <visual name="dock_led_vis"><pose>0.0762 0.0170 0.1320 0 0 0</pose><geometry><box><size>0.0900 0.0040 0.0100</size></box></geometry><material><ambient>0.10 0.90 0.35 1</ambient><diffuse>0.15 1.00 0.40 1</diffuse><emissive>0.10 0.85 0.30 1</emissive></material></visual>
+        <visual name="dock_contact_l_vis"><pose>0.0520 0.0175 0.0320 0 0 0</pose><geometry><box><size>0.0160 0.0030 0.0160</size></box></geometry><material><ambient>0.85 0.72 0.15 1</ambient><diffuse>0.95 0.80 0.20 1</diffuse><specular>0.70 0.70 0.40 1</specular></material></visual>
+        <visual name="dock_contact_r_vis"><pose>0.1004 0.0175 0.0320 0 0 0</pose><geometry><box><size>0.0160 0.0030 0.0160</size></box></geometry><material><ambient>0.85 0.72 0.15 1</ambient><diffuse>0.95 0.80 0.20 1</diffuse><specular>0.70 0.70 0.40 1</specular></material></visual>
+      </link>
+    </model>
+
+    <model name="lettuce_rows">
+      <static>true</static>
+      <link name="rows_link">
+        <collision name="row_01_left_col"><pose>0.2286 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry></collision>
+        <visual name="row_01_left_vis"><pose>0.2286 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry><material><ambient>0.20 0.45 0.18 1</ambient><diffuse>0.26 0.58 0.22 1</diffuse></material></visual>
+        <collision name="row_01_right_col"><pose>0.3810 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry></collision>
+        <visual name="row_01_right_vis"><pose>0.3810 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry><material><ambient>0.16 0.39 0.15 1</ambient><diffuse>0.21 0.50 0.19 1</diffuse></material></visual>
+        <collision name="row_02_left_col"><pose>0.6858 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry></collision>
+        <visual name="row_02_left_vis"><pose>0.6858 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry><material><ambient>0.18 0.42 0.16 1</ambient><diffuse>0.24 0.54 0.21 1</diffuse></material></visual>
+        <collision name="row_02_right_col"><pose>0.8382 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry></collision>
+        <visual name="row_02_right_vis"><pose>0.8382 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry><material><ambient>0.22 0.48 0.20 1</ambient><diffuse>0.29 0.62 0.25 1</diffuse></material></visual>
+        <collision name="row_03_left_col"><pose>1.1430 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry></collision>
+        <visual name="row_03_left_vis"><pose>1.1430 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry><material><ambient>0.21 0.46 0.19 1</ambient><diffuse>0.27 0.59 0.23 1</diffuse></material></visual>
+        <collision name="row_03_right_col"><pose>1.2954 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry></collision>
+        <visual name="row_03_right_vis"><pose>1.2954 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry><material><ambient>0.15 0.37 0.14 1</ambient><diffuse>0.20 0.48 0.18 1</diffuse></material></visual>
+        <collision name="row_04_left_col"><pose>1.6002 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry></collision>
+        <visual name="row_04_left_vis"><pose>1.6002 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry><material><ambient>0.19 0.44 0.17 1</ambient><diffuse>0.25 0.56 0.22 1</diffuse></material></visual>
+        <collision name="row_04_right_col"><pose>1.7526 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry></collision>
+        <visual name="row_04_right_vis"><pose>1.7526 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry><material><ambient>0.23 0.49 0.21 1</ambient><diffuse>0.30 0.63 0.26 1</diffuse></material></visual>
+        <collision name="row_05_left_col"><pose>2.0574 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry></collision>
+        <visual name="row_05_left_vis"><pose>2.0574 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry><material><ambient>0.17 0.40 0.15 1</ambient><diffuse>0.22 0.52 0.20 1</diffuse></material></visual>
+        <collision name="row_05_right_col"><pose>2.2098 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry></collision>
+        <visual name="row_05_right_vis"><pose>2.2098 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry><material><ambient>0.20 0.46 0.18 1</ambient><diffuse>0.27 0.58 0.23 1</diffuse></material></visual>
+        <collision name="row_06_left_col"><pose>2.5146 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry></collision>
+        <visual name="row_06_left_vis"><pose>2.5146 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry><material><ambient>0.22 0.47 0.19 1</ambient><diffuse>0.28 0.60 0.24 1</diffuse></material></visual>
+        <collision name="row_06_right_col"><pose>2.6670 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry></collision>
+        <visual name="row_06_right_vis"><pose>2.6670 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry><material><ambient>0.16 0.38 0.14 1</ambient><diffuse>0.21 0.49 0.18 1</diffuse></material></visual>
+        <collision name="row_07_left_col"><pose>2.9718 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry></collision>
+        <visual name="row_07_left_vis"><pose>2.9718 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry><material><ambient>0.18 0.43 0.16 1</ambient><diffuse>0.24 0.55 0.21 1</diffuse></material></visual>
+        <collision name="row_07_right_col"><pose>3.1242 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry></collision>
+        <visual name="row_07_right_vis"><pose>3.1242 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry><material><ambient>0.23 0.48 0.20 1</ambient><diffuse>0.30 0.62 0.25 1</diffuse></material></visual>
+        <collision name="row_08_left_col"><pose>3.4290 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry></collision>
+        <visual name="row_08_left_vis"><pose>3.4290 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry><material><ambient>0.16 0.41 0.16 1</ambient><diffuse>0.22 0.53 0.20 1</diffuse></material></visual>
+        <collision name="row_08_right_col"><pose>3.5814 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry></collision>
+        <visual name="row_08_right_vis"><pose>3.5814 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry><material><ambient>0.20 0.45 0.18 1</ambient><diffuse>0.26 0.57 0.22 1</diffuse></material></visual>
+        <collision name="row_09_left_col"><pose>3.8862 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry></collision>
+        <visual name="row_09_left_vis"><pose>3.8862 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry><material><ambient>0.21 0.47 0.19 1</ambient><diffuse>0.28 0.61 0.24 1</diffuse></material></visual>
+        <collision name="row_09_right_col"><pose>4.0386 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry></collision>
+        <visual name="row_09_right_vis"><pose>4.0386 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry><material><ambient>0.15 0.36 0.14 1</ambient><diffuse>0.20 0.47 0.18 1</diffuse></material></visual>
+        <collision name="row_10_left_col"><pose>4.3434 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry></collision>
+        <visual name="row_10_left_vis"><pose>4.3434 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry><material><ambient>0.19 0.43 0.17 1</ambient><diffuse>0.25 0.55 0.21 1</diffuse></material></visual>
+        <collision name="row_10_right_col"><pose>4.4958 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry></collision>
+        <visual name="row_10_right_vis"><pose>4.4958 0.7620 0.0762 0 0 0</pose><geometry><box><size>0.1524 1.2192 0.1524</size></box></geometry><material><ambient>0.22 0.48 0.20 1</ambient><diffuse>0.29 0.62 0.25 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- ==================== RADIO / UWB ANCHOR MASTS ==================== -->
+    <model name="radio_uwb_anchors">
+      <static>true</static>
+      <link name="anchors_link">
+        <!-- SW Corner Anchor Mast (wall top z = 0.5000, mast h = 0.3000 -> center z = 0.6500, beacon sphere r = 0.0450 -> z = 0.8500) -->
+        <visual name="mast_sw_vis"><pose>-0.0500 -0.0500 0.6500 0 0 0</pose><geometry><cylinder><radius>0.0150</radius><length>0.3000</length></cylinder></geometry><material><ambient>0.22 0.24 0.26 1</ambient><diffuse>0.30 0.32 0.35 1</diffuse></material></visual>
+        <visual name="beacon_sw_vis"><pose>-0.0500 -0.0500 0.8500 0 0 0</pose><geometry><sphere><radius>0.0450</radius></sphere></geometry><material><ambient>0.10 0.65 0.95 1</ambient><diffuse>0.15 0.75 1.00 1</diffuse><emissive>0.10 0.55 0.90 1</emissive></material></visual>
+
+        <!-- SE Corner Anchor Mast -->
+        <visual name="mast_se_vis"><pose>4.7744 -0.0500 0.6500 0 0 0</pose><geometry><cylinder><radius>0.0150</radius><length>0.3000</length></cylinder></geometry><material><ambient>0.22 0.24 0.26 1</ambient><diffuse>0.30 0.32 0.35 1</diffuse></material></visual>
+        <visual name="beacon_se_vis"><pose>4.7744 -0.0500 0.8500 0 0 0</pose><geometry><sphere><radius>0.0450</radius></sphere></geometry><material><ambient>0.95 0.55 0.10 1</ambient><diffuse>1.00 0.65 0.15 1</diffuse><emissive>0.85 0.45 0.10 1</emissive></material></visual>
+
+        <!-- NW Corner Anchor Mast -->
+        <visual name="mast_nw_vis"><pose>-0.0500 1.5740 0.6500 0 0 0</pose><geometry><cylinder><radius>0.0150</radius><length>0.3000</length></cylinder></geometry><material><ambient>0.22 0.24 0.26 1</ambient><diffuse>0.30 0.32 0.35 1</diffuse></material></visual>
+        <visual name="beacon_nw_vis"><pose>-0.0500 1.5740 0.8500 0 0 0</pose><geometry><sphere><radius>0.0450</radius></sphere></geometry><material><ambient>0.95 0.20 0.65 1</ambient><diffuse>1.00 0.25 0.75 1</diffuse><emissive>0.85 0.15 0.55 1</emissive></material></visual>
+
+        <!-- NE Corner Anchor Mast -->
+        <visual name="mast_ne_vis"><pose>4.7744 1.5740 0.6500 0 0 0</pose><geometry><cylinder><radius>0.0150</radius><length>0.3000</length></cylinder></geometry><material><ambient>0.22 0.24 0.26 1</ambient><diffuse>0.30 0.32 0.35 1</diffuse></material></visual>
+        <visual name="beacon_ne_vis"><pose>4.7744 1.5740 0.8500 0 0 0</pose><geometry><sphere><radius>0.0450</radius></sphere></geometry><material><ambient>0.35 0.90 0.20 1</ambient><diffuse>0.40 1.00 0.25 1</diffuse><emissive>0.25 0.85 0.15 1</emissive></material></visual>
+      </link>
+    </model>
+  </world>
+</sdf>
